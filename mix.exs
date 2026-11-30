@@ -37,7 +37,7 @@ defmodule AgentJido.MixProject do
 
   defp deps do
     [
-      {:bcrypt_elixir, "~> 3.0"},
+      {:bcrypt_elixir, "~> 4.0"},
       # Phoenix / Web
       {:phoenix, "~> 1.8.3"},
       {:phoenix_ecto, "~> 4.6"},
