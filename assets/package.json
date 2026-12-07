@@ -2,6 +2,6 @@
   "name": "agent-jido-assets",
   "private": true,
   "dependencies": {
-    "posthog-js": "1.455.4"
+    "posthog-js": "1.457.10"
   }
 }
