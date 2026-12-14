@@ -111,7 +111,7 @@ defmodule AgentJido.MixProject do
       {:gettext, "~> 1.0", override: true},
 
       # Image generation (OG images)
-      {:image, "~> 0.54"},
+      {:image, "~> 1.0"},
 
       # Schema validation
       {:zoi, "~> 0.18.11"},
