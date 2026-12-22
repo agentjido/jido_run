@@ -12,11 +12,6 @@ defmodule AgentJido.MixProject do
       start_permanent: Mix.env() == :prod,
       aliases: aliases(),
       deps: deps(),
-      # Cowlib 2.20.0 is the latest Hex release; keep ignoring the remaining
-      # upstream advisories until Nine Nines publishes a patched version.
-      hex: [
-        ignore_advisories: ["CVE-2026-43966"]
-      ],
       dialyzer: dialyzer()
     ]
   end
@@ -82,7 +77,8 @@ defmodule AgentJido.MixProject do
       # DB / Ecto (required by Arcana)
       {:decimal, "~> 3.0", override: true},
       {:ecto_sql, "~> 3.14"},
-      {:postgrex, "~> 0.19"},
+      # Remove the override when jido_messaging accepts Postgrex 0.23.1. This app uses its ETS adapter.
+      {:postgrex, "~> 0.23.1", override: true},
       {:oban, "~> 2.24"},
       {:pgvector, "~> 0.3"},
 
