@@ -274,8 +274,7 @@ defmodule AgentJidoWeb.ContentOpsLive do
       </div>
       <p class="text-[11px] text-muted-foreground mt-3">
         <span class="font-semibold">hourly/nightly</span>
-        = maintenance only (0 changes) · <span class="font-semibold">weekly/monthly</span>
-        = creation sprint (synthetic work orders)
+        = maintenance only (0 changes) · <span class="font-semibold">weekly/monthly</span> = creation sprint (synthetic work orders)
       </p>
     </div>
     """
