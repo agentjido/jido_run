@@ -16,7 +16,7 @@ Use this page to pick a topology, package set, and rollout checklist that match 
 Best for one team shipping one bounded workflow inside an existing Elixir service.
 
 - Required packages: `jido`, `jido_action`
-- Optional packages: `jido_signal`, `jido_live_dashboard`
+- Optional packages: `jido_signal`, `jido_studio`, `jido_live_dashboard` (extra Phoenix LiveDashboard pages)
 - First proof route: [Counter Agent example](/examples/counter-agent)
 - Validation route: [Agent Fundamentals on the BEAM](/docs/learn/agent-fundamentals)
 
