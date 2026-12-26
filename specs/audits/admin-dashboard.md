@@ -54,14 +54,14 @@ and `mix site.link_audit`. Repeat with a clean build before release.
 ## Evidence before production
 
 1. Record the commit and successful Lint and Test jobs from [CI](../../.github/workflows/ci.yml).
-   CI checks formatting, compilation, strict Credo, unused locks, the Hex audit,
-   the stage health script and the database-backed tests. Run slow checks separately.
-2. A successful push build on main starts [Deploy Fly STAGE](../../.github/workflows/fly-stage.yml)
-   for that SHA. Record the workflow run and passing service checks on
-   `agentjido-stage`. Health checks alone do not verify access.
-3. On `stage.jido.run`, repeat the three roles, check metrics and Studio navigation,
-   and repeat the operator checks against the recorded baseline. Check old bookmarks
-   and confirm the replacement links. Stop if access or required data differs.
-4. Record the approved SHA and the previous working revision for rollback.
-   [Deploy Fly PROD](../../.github/workflows/fly-prod.yml) requires a separate
-   manual dispatch and uses bluegreen deployment. This audit authorizes no deployment.
+   CI checks formatting, compilation, strict Credo, unused locks, the Hex audit
+   and the database-backed tests. Run slow checks separately.
+2. On the same revision locally, record the access results for anonymous users,
+   signed-in non-admins and admins. Verify Phoenix metrics and Studio navigation.
+3. Repeat the operator checks locally against the recorded baseline. Record the
+   results for old bookmarks and replacement links. Stop if access or required data differs.
+
+Production requires Mike's explicit approval for the revision. Record the approved
+SHA and the previous working revision for rollback.
+[Deploy Fly PROD](../../.github/workflows/fly-prod.yml) requires a separate
+manual dispatch and uses bluegreen deployment. This audit authorizes no deployment.

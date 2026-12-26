@@ -1,15 +1,14 @@
 <!--
   Tailwind scans this source file to build only the homepage first-screen utilities.
-  Keep these class lists in sync with the root layout, staging bar, primary
+  Keep these class lists in sync with the root layout, signed-in utility bar, primary
   navigation, and homepage hero.
 -->
 <div class="antialiased font-mono"></div>
 <div class="min-h-screen flex flex-col bg-background text-foreground"></div>
 
-<!-- Staging and signed-in utility bars -->
-<div class="border-b border-accent-yellow/30 bg-accent-yellow/10 border-border/70 bg-background/70 backdrop-blur-sm"></div>
-<div class="container mx-auto flex max-w-[1200px] flex-col gap-2 px-4 py-2 text-[11px] text-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6"></div>
-<div class="min-w-0 items-center gap-2 rounded-full border border-accent-yellow/40 bg-background/80 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.16em] text-accent-yellow truncate text-foreground/85 font-semibold transition-colors hover:text-foreground"></div>
+<!-- Signed-in utility bar -->
+<div class="border-b border-border/70 bg-background/70 backdrop-blur-sm"></div>
+<div class="min-w-0 truncate transition-colors hover:text-foreground"></div>
 <div class="container mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-4 py-1.5 text-[11px] text-muted-foreground sm:px-6 font-medium text-foreground/90"></div>
 
 <!-- Marketing header and primary navigation -->
