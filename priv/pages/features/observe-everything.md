@@ -73,17 +73,25 @@ This works across any number of agents, regardless of which BEAM node they run o
 
 ## Dashboard wiring
 
-Wire Jido metrics into Phoenix LiveDashboard for runtime visibility:
+The site uses Phoenix LiveDashboard for Phoenix and database metrics. Jido Studio provides the agent catalog and trace views. Both routes require an admin account.
+
+This excerpt uses the site's router imports, authentication plugs and LiveView mount hooks.
 
 ```elixir
-live_dashboard("/dashboard",
-  metrics: AgentJidoWeb.Telemetry,
-  additional_pages: JidoLiveDashboard.pages(),
-  on_mount: @admin_on_mount
-)
+scope "/dev" do
+  pipe_through([:browser, :require_authenticated_user, :require_admin_user])
+
+  live_dashboard("/dashboard",
+    metrics: AgentJidoWeb.Telemetry,
+    additional_pages: JidoLiveDashboard.pages(),
+    on_mount: @admin_on_mount
+  )
+
+  jido_studio("/jido", host_app_js_path: "/assets/app.js", on_mount: @admin_on_mount)
+end
 ```
 
-This exposes agent execution metrics alongside your existing Phoenix and Ecto dashboards. No separate monitoring stack required.
+The `additional_pages` option requires `jido_live_dashboard`. It adds the Jido overview, discovery, runtime and trace pages. Phoenix metrics and Studio work without this option.
 
 ## What to explore next
 
