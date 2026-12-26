@@ -28,7 +28,7 @@ RUN apt-get update -y && apt-get install -y build-essential git nodejs npm curl 
 WORKDIR /app
 
 # Pin Hex so Docker cannot reuse an older package-metadata reader.
-ARG HEX_VERSION=2.5.1
+ARG HEX_VERSION=2.5.4
 RUN mix local.hex "${HEX_VERSION}" --force && \
   mix local.rebar --force
 
