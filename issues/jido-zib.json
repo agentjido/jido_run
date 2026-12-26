@@ -1,5 +1,5 @@
 {
-  "assignee": "",
+  "assignee": "Amp",
   "blocked_by": [],
   "blocks": [],
   "created": "2026-12-26T14:58:52Z",
@@ -7,8 +7,8 @@
   "id": "jido-zib",
   "labels": [],
   "priority": 1,
-  "status": "open",
+  "status": "in_progress",
   "title": "Bump pinned Hex client in release Dockerfile to 2.5.4 (security)",
   "type": "task",
-  "updated_at": "2026-12-26T14:58:52Z"
+  "updated_at": "2026-12-26T14:58:57Z"
 }
