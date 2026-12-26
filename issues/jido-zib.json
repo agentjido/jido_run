@@ -6,9 +6,15 @@
   "description": "Dec 26 dependency security audit. mix hex.audit, OSV, npm audit and Dependabot alerts are clean for mix.lock and assets/package-lock.json. The release Dockerfile pins the Hex client at 2.5.1, which is affected by GHSA-2vjj-c5hr-6xc3, GHSA-pqhp-5x9x-69h7, GHSA-rw8q-hg7m-cxgr, GHSA-98jr-23pm-vj7c, GHSA-gf42-pg2f-63jp and GHSA-fpmj-3cxg-p766 (fixed in 2.5.2), with further security fixes in 2.5.3 and 2.5.4. Bump HEX_VERSION to 2.5.4, the latest patch on the 2.5 line, verify the release image builds, and land through one PR.",
   "id": "jido-zib",
   "labels": [],
+  "comments": [
+    {
+      "text": "PR https://github.com/agentjido/jido_run/pull/363 opened from commit 8a093cff. Local evidence: full release docker build passes with Hex 2.5.4; mix.lock unchanged.",
+      "timestamp": "2026-12-26T15:12:35Z"
+    }
+  ],
   "priority": 1,
   "status": "in_progress",
   "title": "Bump pinned Hex client in release Dockerfile to 2.5.4 (security)",
   "type": "task",
-  "updated_at": "2026-12-26T14:58:57Z"
+  "updated_at": "2026-12-26T15:12:35Z"
 }
