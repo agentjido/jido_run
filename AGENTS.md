@@ -28,10 +28,8 @@ Phoenix 1.7+ LiveView app showcasing the Jido AI Agent Framework. Hosted on Fly.
 
 ## Deployment Process
 
-- Fly apps: staging is `agentjido-stage` at `stage.jido.run`; production is `agentjido-prod` at `jido.run`
-- Default release flow is: commit to `main`, push, wait for the `CI` workflow to pass, and wait for `Deploy Fly STAGE` to auto-deploy staging
-- After staging auto-deploys, verify the change on `stage.jido.run` before touching production
-- Only trigger `Deploy Fly PROD` after staging verification is complete
+- Verify changes locally and confirm that Lint and Test pass in CI on the pull request and on `main` after merge.
+- Run `Deploy Fly PROD` manually for `agentjido-prod` at `jido.run` only with Mike's explicit approval for that revision.
 - Production deploys should use Fly's `bluegreen` strategy for minimal downtime
 
 ## Code Style
