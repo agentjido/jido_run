@@ -65,12 +65,6 @@ with npm, Tailwind and esbuild. The first run compiles every dependency and
 takes several minutes. The copied `.env` holds local settings; the defaults
 work as they are.
 
-> **Known issue:** on `main`, `mix setup` stops with `max_path_length_reached`
-> while downloading Tailwind, because the locked `tailwind` 0.5.2 rejects
-> GitHub's current certificate chain. Run `mix deps.update tailwind` to move to
-> 0.5.3, which fixes the download, then run `mix setup` again. This changes
-> `mix.lock`; leave that change out of your pull request.
-
 ## Quick start
 
 Start the server from the repository root:
@@ -282,10 +276,11 @@ host. `.env` is ignored by Git, so your keys stay out of commits.
   Elixir 1.20.4 on OTP 29.1.2 with PostgreSQL 16 and pgvector, so use those to
   run it locally.
 - Maintenance: fixes land on `main` only. No older revision is supported.
-- Security: this repository has no private vulnerability reporting yet. Don't
-  post security details in a public issue; ask a maintainer for a private
-  contact in the [Jido Discord](https://jido.run/discord). Changes are recorded
-  in the [commit history of `main`](https://github.com/agentjido/jido_run/commits/main).
+- Security: report vulnerabilities through
+  [GitHub private vulnerability reporting](https://github.com/agentjido/jido_run/security/advisories/new),
+  never in a public issue. The [security policy](SECURITY.md)
+  covers scope and what to expect. Changes are recorded in the
+  [commit history of `main`](https://github.com/agentjido/jido_run/commits/main).
 
 ## Community and contributing
 
