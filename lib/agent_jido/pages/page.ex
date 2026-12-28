@@ -54,7 +54,7 @@ defmodule AgentJido.Pages.Page do
   - `livebook` - Nested Livebook integration metadata
   """
 
-  @github_repo "https://github.com/agentjido/agentjido_xyz"
+  @github_repo "https://github.com/agentjido/jido_run"
   alias AgentJido.Html.CodeEntityDecoder
 
   @schema Zoi.struct(

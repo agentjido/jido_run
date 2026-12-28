@@ -31,8 +31,8 @@ Direct edits to `priv/pages/**` are still welcome, especially for quick fixes. I
 ## Local Setup
 
 ```bash
-git clone git@github.com:agentjido/agentjido_xyz.git
-cd agentjido_xyz
+git clone https://github.com/agentjido/jido_run.git
+cd jido_run
 cp .env.example .env
 mix setup
 mix phx.server
