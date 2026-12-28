@@ -4,17 +4,17 @@ defmodule AgentJidoWeb.MarkdownLinksTest do
   alias AgentJidoWeb.MarkdownLinks
 
   test "converts github blob URLs to raw URLs" do
-    blob_url = "https://github.com/agentjido/agentjido_xyz/blob/main/priv/pages/docs/index.md"
+    blob_url = "https://github.com/agentjido/jido_run/blob/main/priv/pages/docs/index.md"
 
     assert MarkdownLinks.github_blob_to_raw(blob_url) ==
-             "https://raw.githubusercontent.com/agentjido/agentjido_xyz/main/priv/pages/docs/index.md"
+             "https://raw.githubusercontent.com/agentjido/jido_run/main/priv/pages/docs/index.md"
   end
 
   test "builds source URL from absolute source path" do
     absolute_path = Path.expand("priv/pages/docs/index.md", File.cwd!())
 
     assert MarkdownLinks.source_url_from_path(absolute_path) ==
-             "https://github.com/agentjido/agentjido_xyz/blob/main/priv/pages/docs/index.md"
+             "https://github.com/agentjido/jido_run/blob/main/priv/pages/docs/index.md"
   end
 
   test "prefers source-backed markdown action when source exists" do
@@ -26,7 +26,7 @@ defmodule AgentJidoWeb.MarkdownLinksTest do
     assert action.label == "Open source on GitHub"
 
     assert action.url ==
-             "https://github.com/agentjido/agentjido_xyz/blob/main/priv/pages/docs/index.md"
+             "https://github.com/agentjido/jido_run/blob/main/priv/pages/docs/index.md"
   end
 
   test "falls back to canonical page action when source path is unsupported" do
