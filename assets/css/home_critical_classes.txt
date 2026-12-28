@@ -1,7 +1,8 @@
 <!--
   Tailwind scans this source file to build only the homepage first-screen utilities.
   Keep these class lists in sync with the root layout, signed-in utility bar, primary
-  navigation, and homepage hero.
+  navigation, and homepage hero. After editing, regenerate and commit
+  home_critical.generated.css with `mix tailwind home_critical --minify`.
 -->
 <div class="antialiased font-mono"></div>
 <div class="min-h-screen flex flex-col bg-background text-foreground"></div>
