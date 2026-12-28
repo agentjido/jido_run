@@ -70,6 +70,20 @@ defmodule AgentJido.MCP.DocsCLITest do
     end
   end
 
+  defmodule EndpointStub do
+    def initialize(endpoint, _opts) do
+      send(self(), {:endpoint, endpoint})
+      {:ok, %{}}
+    end
+
+    def list_sections(_endpoint, _opts), do: {:ok, %{"structuredContent" => %{"sections" => []}}}
+  end
+
+  test "run/2 defaults to the local dev server endpoint" do
+    assert {:ok, _output} = DocsCLI.run(["--sections"], client_module: EndpointStub)
+    assert_received {:endpoint, "http://localhost:4000/mcp/docs"}
+  end
+
   test "run/2 renders search results and previews" do
     assert {:ok, output} = DocsCLI.run(["plugins"], client_module: ClientStub)
 
