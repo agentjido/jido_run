@@ -5,7 +5,7 @@ defmodule AgentJido.MCP.DocsCLI do
 
   alias AgentJido.MCP.HTTPClient
 
-  @default_endpoint "http://localhost:4001/mcp/docs"
+  @default_endpoint "http://localhost:4000/mcp/docs"
   @default_limit 5
   @default_read_count 1
   @preview_line_count 12
