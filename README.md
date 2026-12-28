@@ -204,9 +204,8 @@ preview of the top one. Without a local search index it reports
 `Retrieval status: fallback` and ranks pages by keyword matches. The second
 lists the six docs sections and their pages. The third prints the page's
 title, canonical URL and the start of its Markdown. Without `MCP_DOCS_URL` the
-script asks `http://localhost:4001/mcp/docs` and fails to connect. The script
-only reaches plain `http://` endpoints; MCP clients can use the hosted
-endpoint at `https://jido.run/mcp/docs` directly.
+script also asks `http://localhost:4000/mcp/docs`. To query the hosted docs
+instead, set `MCP_DOCS_URL=https://jido.run/mcp/docs`.
 
 To give a coding assistant the docs over stdio, run `mix compile` once, then
 point the assistant's MCP configuration at this command, run in the repository
