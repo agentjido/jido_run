@@ -3,9 +3,9 @@ defmodule AgentJidoWeb.MarkdownLinks do
   URL helpers for content source and canonical URL workflows.
   """
 
-  @repo "https://github.com/agentjido/agentjido_xyz"
+  @repo "https://github.com/agentjido/jido_run"
   @repo_blob_prefix "#{@repo}/blob/main/"
-  @repo_raw_prefix "https://raw.githubusercontent.com/agentjido/agentjido_xyz/main/"
+  @repo_raw_prefix "https://raw.githubusercontent.com/agentjido/jido_run/main/"
 
   @type markdown_action :: %{
           url: String.t(),
