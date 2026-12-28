@@ -13,6 +13,7 @@ site renders them, and change how the site works before it ships.
 This repository powers jido.run and is not a library. It runs on Jido 2.4,
 which `mix setup` installs. To build agents in your own application, start
 with [Jido](https://hexdocs.pm/jido/).
+
 [Live site](https://jido.run) · [Jido ecosystem](https://jido.run/ecosystem)
 
 > **Status:** JidoRun is not published on Hex. Don't add it as a dependency;
@@ -33,8 +34,7 @@ Running JidoRun gives you the site itself, with no paid service required:
 - **The admin dashboard without production access.** A seed script creates a
   local admin account. See [Sign in as a local admin](#sign-in-as-a-local-admin).
 - **The published docs for AI coding assistants.** A read-only MCP server
-  answers search and page requests, over HTTP or stdio. See
-  [Ask the docs MCP server a question](#ask-the-docs-mcp-server-a-question).
+  answers over HTTP or stdio. See [Ask the docs MCP server a question](#ask-the-docs-mcp-server-a-question).
 
 ## Requirements
 
@@ -46,12 +46,10 @@ Running JidoRun gives you the site itself, with no paid service required:
   Ubuntu, Xcode command line tools on macOS). On Linux, live reload also needs
   `inotify-tools`.
 
-No API keys are needed to run the site.
-
 ## Installation
 
-If PostgreSQL with pgvector isn't running yet, start it with Docker. Then
-clone the repository and run the setup alias:
+No API keys are needed. If PostgreSQL with pgvector isn't running yet, start
+it with Docker. Then clone the repository and run the setup alias:
 
 ```bash
 docker run -d --name jido-run-pg -p 5432:5432 -e POSTGRES_PASSWORD=postgres pgvector/pgvector:pg16
