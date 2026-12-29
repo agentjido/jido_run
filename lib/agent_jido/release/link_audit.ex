@@ -151,7 +151,7 @@ defmodule AgentJido.Release.LinkAudit do
     relative = Path.relative_to(path, root)
 
     path
-    |> File.stream!([], :line)
+    |> File.stream!(:line)
     |> Stream.with_index(1)
     |> Enum.flat_map(fn {line, line_number} ->
       Regex.scan(regex, line)

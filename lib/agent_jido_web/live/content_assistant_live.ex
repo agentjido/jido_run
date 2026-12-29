@@ -869,8 +869,6 @@ defmodule AgentJidoWeb.ContentAssistantLive do
     end
   end
 
-  defp maybe_prepare_progressive_fast_response(_socket, response, _turnstile_token), do: response
-
   defp maybe_start_progressive_enhancement(socket, %Response{} = response, turnstile_token) do
     enhancement_opts = assistant_opts(socket, turnstile_token, :enhancement)
 
@@ -916,8 +914,6 @@ defmodule AgentJidoWeb.ContentAssistantLive do
       llm_enabled?(enhancement_opts) and
       not is_reference(socket.assigns.enhancement_task_ref)
   end
-
-  defp should_start_progressive_enhancement?(_socket, _response, _enhancement_opts), do: false
 
   defp maybe_track_query_id(:user_submit, query, socket), do: track_query_id(query, socket)
   defp maybe_track_query_id(_origin, _query, _socket), do: nil
@@ -1081,8 +1077,6 @@ defmodule AgentJidoWeb.ContentAssistantLive do
   defp should_run_query?(socket, query) when is_binary(query) do
     socket.assigns.status == :idle or socket.assigns.query != query or not is_map(socket.assigns.response)
   end
-
-  defp should_run_query?(_socket, _query), do: false
 
   defp consume_query_origin(socket, query) do
     if socket.assigns.pending_submit_query == query do

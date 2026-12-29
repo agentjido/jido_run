@@ -37,13 +37,13 @@ defmodule AgentJido.Release do
   def create_db do
     load_app()
 
-    for repo <- repos() do
+    Enum.reduce_while(repos(), :ok, fn repo, :ok ->
       case repo.__adapter__().storage_up(repo.config()) do
-        :ok -> :ok
-        {:error, :already_up} -> :ok
-        {:error, term} -> {:error, term}
+        :ok -> {:cont, :ok}
+        {:error, :already_up} -> {:cont, :ok}
+        {:error, term} -> {:halt, {:error, term}}
       end
-    end
+    end)
   end
 
   @doc """

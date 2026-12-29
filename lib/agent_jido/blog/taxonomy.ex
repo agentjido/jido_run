@@ -254,7 +254,7 @@ defmodule AgentJido.Blog.Taxonomy do
   end
 
   defp has_any?(tags, candidates) do
-    normalized = MapSet.new(tags || [])
+    normalized = MapSet.new(tags)
 
     Enum.any?(candidates, fn candidate ->
       MapSet.member?(normalized, candidate)

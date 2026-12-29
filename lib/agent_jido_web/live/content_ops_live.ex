@@ -543,8 +543,6 @@ defmodule AgentJidoWeb.ContentOpsLive do
     }
   end
 
-  defp extract_state_summary(_), do: %{total_runs: 0, last_run_id: nil, last_run_mode: nil, last_run_at: nil}
-
   # ── Run list helpers ───────────────────────────────────────────────
 
   defp merge_run(runs, new_run) do

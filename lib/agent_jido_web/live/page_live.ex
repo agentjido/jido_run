@@ -299,8 +299,6 @@ defmodule AgentJidoWeb.PageLive do
     restore_pre_blocks(normalized_html, pre_blocks)
   end
 
-  defp ensure_heading_ids(html_content), do: to_string(html_content || "")
-
   @pre_block_pattern ~r/<pre\b[^>]*>.*?<\/pre>/is
 
   defp extract_pre_blocks(html) when is_binary(html) do
