@@ -1,5 +1,5 @@
 defmodule AgentJido.Analytics.IngestionTest do
-  use AgentJido.DataCase, async: false
+  use AgentJido.DataCase, async: true
 
   alias AgentJido.Analytics.Ingestion
   alias AgentJido.Analytics.Ingestion.GitHubPathSnapshot

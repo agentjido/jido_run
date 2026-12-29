@@ -1,8 +1,7 @@
 defmodule AgentJido.Docs.AIChatAgentGuideTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias Jido.AgentServer
-  @jido_registry AgentJido.Jido.Registry
 
   defmodule GuideChatAgent do
     use Jido.AI.Agent,
@@ -92,11 +91,6 @@ defmodule AgentJido.Docs.AIChatAgentGuideTest do
     end
   end
 
-  setup_all do
-    ensure_jido_started()
-    :ok
-  end
-
   test "guide lifecycle hook pattern compiles and preserves request tracking" do
     agent = GuideChatAgent.new()
 
@@ -128,29 +122,5 @@ defmodule AgentJido.Docs.AIChatAgentGuideTest do
     assert {:ok, status} = AgentServer.status(pid)
     assert status.pid == pid
     assert match?(%Jido.Agent.Strategy.Snapshot{}, status.snapshot)
-  end
-
-  defp ensure_jido_started do
-    case Process.whereis(@jido_registry) do
-      pid when is_pid(pid) ->
-        {:ok, pid}
-
-      nil ->
-        start_supervised!({Jido, name: AgentJido.Jido})
-        wait_for_registry(50)
-    end
-  end
-
-  defp wait_for_registry(0), do: raise("AgentJido.Jido.Registry did not start in time")
-
-  defp wait_for_registry(attempts_left) do
-    case Process.whereis(@jido_registry) do
-      pid when is_pid(pid) ->
-        {:ok, pid}
-
-      nil ->
-        Process.sleep(10)
-        wait_for_registry(attempts_left - 1)
-    end
   end
 end

@@ -1,5 +1,5 @@
 defmodule AgentJidoWeb.ContentAssistantFeedbackLiveTest do
-  use AgentJidoWeb.ConnCase, async: false
+  use AgentJidoWeb.ConnCase, async: true
 
   import Ecto.Query
   import Phoenix.LiveViewTest
@@ -9,6 +9,8 @@ defmodule AgentJidoWeb.ContentAssistantFeedbackLiveTest do
 
   defmodule ContentAssistantNoResultsStub do
     def respond(query, _opts) do
+      notify_test({:assistant_task, self()})
+
       {:ok,
        %Response{
          query: query,
@@ -43,10 +45,8 @@ defmodule AgentJidoWeb.ContentAssistantFeedbackLiveTest do
     |> form("#content-assistant-form", assistant: %{q: "unknown-topic"})
     |> render_submit()
 
-    assert_eventually(fn ->
-      html = render(view)
-      html =~ ~s(id="content-assistant-no-results-state")
-    end)
+    assert_receive {:assistant_task, task_pid}
+    assert render_after_exit(view, task_pid) =~ ~s(id="content-assistant-no-results-state")
 
     assert has_element?(view, "#content-assistant-no-results-feedback button[title='Not helpful']")
 
@@ -54,27 +54,12 @@ defmodule AgentJidoWeb.ContentAssistantFeedbackLiveTest do
     |> form("#content-assistant-no-results-feedback-form", feedback: %{note: "Need a section on retries"})
     |> render_submit()
 
-    assert_eventually(fn ->
-      AgentJido.Repo.exists?(
-        from(e in AnalyticsEvent,
-          where:
-            e.event == "feedback_submitted" and e.source == "content_assistant" and
-              e.channel == "content_assistant_no_results"
-        )
-      )
-    end)
+    assert AgentJido.Repo.exists?(
+             from(e in AnalyticsEvent,
+               where:
+                 e.event == "feedback_submitted" and e.source == "content_assistant" and
+                   e.channel == "content_assistant_no_results"
+             )
+           )
   end
-
-  defp assert_eventually(fun, attempts \\ 60)
-
-  defp assert_eventually(fun, attempts) when attempts > 0 do
-    if fun.() do
-      :ok
-    else
-      Process.sleep(25)
-      assert_eventually(fun, attempts - 1)
-    end
-  end
-
-  defp assert_eventually(_fun, 0), do: flunk("expected condition to become true")
 end

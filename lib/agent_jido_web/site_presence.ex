@@ -22,9 +22,9 @@ defmodule AgentJidoWeb.SitePresence do
     Presence.track(self(), @topic, presence_key(socket), presence_meta(socket))
   end
 
-  @spec snapshot() :: snapshot()
-  def snapshot do
-    presences = Presence.list(@topic)
+  @spec snapshot(String.t()) :: snapshot()
+  def snapshot(topic \\ @topic) do
+    presences = Presence.list(topic)
 
     %{
       active_visitors: map_size(presences),

@@ -48,9 +48,11 @@ defmodule AgentJido.ContentGen.CodexCLIBackendTest do
   end
 
   test "times out when codex command hangs" do
+    # Never returns; CodexCLI kills the runner when its timeout passes.
     cmd_runner = fn _bin, _args, _opts ->
-      Process.sleep(100)
-      {"late-output", 0}
+      receive do
+        :never_sent -> {"late-output", 0}
+      end
     end
 
     assert {:error, reason} =

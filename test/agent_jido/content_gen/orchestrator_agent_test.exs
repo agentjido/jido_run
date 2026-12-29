@@ -1,5 +1,5 @@
 defmodule AgentJido.ContentGen.OrchestratorAgentTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias AgentJido.ContentGen.OrchestratorAgent
   alias AgentJido.ContentGen.RunicEntryRunner

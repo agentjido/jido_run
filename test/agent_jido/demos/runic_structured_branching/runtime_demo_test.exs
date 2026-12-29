@@ -13,7 +13,8 @@ defmodule AgentJido.Demos.RunicStructuredBranching.RuntimeDemoTest do
     assert demo.selected_workflow == :phase_2_analysis
     assert demo.decision.detail_level == :detailed
     assert demo.branch_result =~ "investigate for 10 minutes"
-    assert Enum.map(demo.phase_2_graph.nodes, & &1.name) == [:analysis_plan, :analysis_answer]
+    # Graph nodes come from the workflow's component map, so their order is unspecified.
+    assert demo.phase_2_graph.nodes |> Enum.map(& &1.name) |> Enum.sort() == [:analysis_answer, :analysis_plan]
   end
 
   test "direct prompt selects the direct branch" do

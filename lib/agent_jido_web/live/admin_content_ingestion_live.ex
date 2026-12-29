@@ -25,9 +25,13 @@ defmodule AgentJidoWeb.AdminContentIngestionLive do
   @status_order [:ok | @issue_order]
 
   @impl true
-  def mount(_params, _session, socket) do
+  def mount(_params, session, socket) do
     {:ok,
      socket
+     |> assign(:ingest_module, Map.get(session, "dashboard_ingest_module", ContentIngest))
+     |> assign(:audit_module, Map.get(session, "dashboard_content_audit_module", ContentIngest))
+     |> assign(:ecosystem_docs_module, Map.get(session, "dashboard_ecosystem_docs_module", EcosystemDocs))
+     |> assign(:ecosystem_docs_poll_interval_ms, ecosystem_docs_poll_interval_ms(session))
      |> assign(@running_key, false)
      |> assign(@task_ref_key, nil)
      |> assign(@task_supervisor_key, nil)
@@ -277,9 +281,9 @@ defmodule AgentJidoWeb.AdminContentIngestionLive do
   end
 
   def handle_event("sync_ecosystem_docs", _params, socket) do
-    case ecosystem_docs_module().sync() do
+    case socket.assigns.ecosystem_docs_module.sync() do
       :ok ->
-        Process.send_after(self(), :refresh_ecosystem_docs_status, ecosystem_docs_poll_interval_ms())
+        Process.send_after(self(), :refresh_ecosystem_docs_status, socket.assigns.ecosystem_docs_poll_interval_ms)
         {:noreply, put_flash(socket, :info, "Package docs crawl started.")}
 
       {:error, :already_running} ->
@@ -390,7 +394,7 @@ defmodule AgentJidoWeb.AdminContentIngestionLive do
 
   defp start_ingest_task(socket, mode, source_id, opts) do
     supervisor = socket.assigns[@task_supervisor_key]
-    ingest_module = ingest_module()
+    ingest_module = socket.assigns.ingest_module
 
     task =
       Task.Supervisor.async_nolink(supervisor, fn ->
@@ -480,7 +484,7 @@ defmodule AgentJidoWeb.AdminContentIngestionLive do
     source_lookup = Enum.into(sources, %{}, &{&1.source_id, &1})
     collection_counts = Enum.frequencies_by(sources, & &1.collection)
 
-    audit_report = audit_module().audit(sources: sources)
+    audit_report = socket.assigns.audit_module.audit(sources: sources)
     audit_rows = build_audit_rows(Map.get(audit_report, :rows, []), source_lookup)
 
     socket
@@ -502,9 +506,11 @@ defmodule AgentJidoWeb.AdminContentIngestionLive do
   end
 
   defp load_ecosystem_docs_status(socket) do
+    ecosystem_docs = socket.assigns.ecosystem_docs_module
+
     socket
-    |> assign(:ecosystem_docs_status, normalize_ecosystem_docs_status(ecosystem_docs_module().status()))
-    |> assign(:ecosystem_docs_snapshot, normalize_ecosystem_docs_snapshot(ecosystem_docs_module().snapshot()))
+    |> assign(:ecosystem_docs_status, normalize_ecosystem_docs_status(ecosystem_docs.status()))
+    |> assign(:ecosystem_docs_snapshot, normalize_ecosystem_docs_snapshot(ecosystem_docs.snapshot()))
   rescue
     _error ->
       socket
@@ -664,7 +670,7 @@ defmodule AgentJidoWeb.AdminContentIngestionLive do
 
   defp maybe_schedule_ecosystem_docs_refresh(socket) do
     if socket.assigns[:ecosystem_docs_status][:running] do
-      Process.send_after(self(), :refresh_ecosystem_docs_status, ecosystem_docs_poll_interval_ms())
+      Process.send_after(self(), :refresh_ecosystem_docs_status, socket.assigns.ecosystem_docs_poll_interval_ms)
     end
 
     socket
@@ -676,15 +682,8 @@ defmodule AgentJidoWeb.AdminContentIngestionLive do
   defp ecosystem_docs_failures(summary) when is_map(summary), do: Map.get(summary, :failed, [])
   defp ecosystem_docs_failures(_summary), do: []
 
-  defp ecosystem_docs_module do
-    Application.get_env(:agent_jido, :dashboard_ecosystem_docs_module, EcosystemDocs)
-  end
-
-  defp ecosystem_docs_poll_interval_ms do
-    interval_ms =
-      Application.get_env(:agent_jido, :dashboard_ecosystem_docs_poll_interval_ms, @ecosystem_docs_poll_default_ms)
-
-    case interval_ms do
+  defp ecosystem_docs_poll_interval_ms(session) do
+    case Map.get(session, "dashboard_ecosystem_docs_poll_interval_ms") do
       value when is_integer(value) and value > 0 -> value
       _other -> @ecosystem_docs_poll_default_ms
     end
@@ -722,12 +721,4 @@ defmodule AgentJidoWeb.AdminContentIngestionLive do
   end
 
   defp issue_label(issue) when is_binary(issue), do: String.replace(issue, "_", " ")
-
-  defp ingest_module do
-    Application.get_env(:agent_jido, :dashboard_ingest_module, ContentIngest)
-  end
-
-  defp audit_module do
-    Application.get_env(:agent_jido, :dashboard_content_audit_module, ContentIngest)
-  end
 end
