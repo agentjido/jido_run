@@ -22,8 +22,8 @@ defmodule AgentJido.ContentGen.Audit.ContentAuditor do
 
   @spec audit(struct(), map(), map(), keyword()) :: map()
   def audit(entry, target, candidate, opts \\ []) do
-    source_index = Keyword.get(opts, :source_index, SourceIndex.build())
-    route_patterns = Keyword.get(opts, :route_patterns, LinkAudit.route_patterns())
+    source_index = Keyword.get_lazy(opts, :source_index, &SourceIndex.build/0)
+    route_patterns = Keyword.get_lazy(opts, :route_patterns, &LinkAudit.route_patterns/0)
     planned_routes = Keyword.get(opts, :planned_routes, [])
 
     body = candidate.body_markdown || ""

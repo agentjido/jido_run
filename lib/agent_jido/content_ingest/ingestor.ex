@@ -33,7 +33,7 @@ defmodule AgentJido.ContentIngest.Ingestor do
     reconcile_stale = resolve_reconcile_stale_option(opts)
     graph = resolve_graph_option(opts)
     graph_concurrency = resolve_graph_concurrency(opts)
-    sources = Keyword.get(opts, :sources, Inventory.build(only: Keyword.get(opts, :only)))
+    sources = Keyword.get_lazy(opts, :sources, fn -> Inventory.build(only: Keyword.get(opts, :only)) end)
 
     validate_sources!(sources)
 
