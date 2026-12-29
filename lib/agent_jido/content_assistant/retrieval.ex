@@ -280,8 +280,6 @@ defmodule AgentJido.ContentAssistant.Retrieval do
     |> Enum.take(limit)
   end
 
-  defp filter_disabled_results(_results, _limit), do: []
-
   defp disabled_result?(%Result{url: url}) when is_binary(url), do: disabled_path?(url)
   defp disabled_result?(_result), do: false
 
@@ -419,8 +417,6 @@ defmodule AgentJido.ContentAssistant.Retrieval do
     |> max(0)
   end
 
-  defp snippet_for(nil, _query_downcase), do: ""
-
   defp snippet_for(text, query_downcase) when is_binary(text) do
     clean_text =
       text
@@ -540,8 +536,6 @@ defmodule AgentJido.ContentAssistant.Retrieval do
         %{}
     end
   end
-
-  defp document_for_row(_docs_by_id, _raw_document_id, _normalized_document_id), do: %{}
 
   defp resolve_title(metadata, source_type) do
     string_value(metadata, :title) ||

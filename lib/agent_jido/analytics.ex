@@ -1116,16 +1116,12 @@ defmodule AgentJido.Analytics do
     end
   end
 
-  defp maybe_blank_to_nil(nil), do: nil
-
   defp maybe_blank_to_nil(value) when is_binary(value) do
     case String.trim(value) do
       "" -> nil
       trimmed -> trimmed
     end
   end
-
-  defp maybe_blank_to_nil(_value), do: nil
 
   defp current_user_id(%{user: %{id: user_id}}) when is_binary(user_id), do: user_id
   defp current_user_id(%{assigns: %{current_scope: %{user: %{id: user_id}}}}) when is_binary(user_id), do: user_id

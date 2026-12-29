@@ -15,7 +15,7 @@ defmodule AgentJido.ContentOps.Chat.Actions.GetStatus do
     case Jido.AgentServer.status(@server_name) do
       {:ok, status} ->
         snapshot = status.snapshot || %{}
-        raw_state = status.raw_state || %{}
+        raw_state = status.raw_state
 
         summary = %{
           status: snapshot.status,

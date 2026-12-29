@@ -43,19 +43,19 @@ defmodule AgentJido.Analytics.AnalyticsEvent do
   end
 
   @type t :: %__MODULE__{
-          id: Ecto.UUID.t(),
-          event: String.t(),
-          source: String.t(),
-          channel: String.t(),
-          path: String.t(),
+          id: Ecto.UUID.t() | nil,
+          event: String.t() | nil,
+          source: String.t() | nil,
+          channel: String.t() | nil,
+          path: String.t() | nil,
           section_id: String.t() | nil,
           target_url: String.t() | nil,
           rank: non_neg_integer() | nil,
           feedback_value: String.t() | nil,
           feedback_note: String.t() | nil,
           query_log_id: Ecto.UUID.t() | nil,
-          visitor_id: String.t(),
-          session_id: String.t(),
+          visitor_id: String.t() | nil,
+          session_id: String.t() | nil,
           user_id: Ecto.UUID.t() | nil,
           metadata: map(),
           inserted_at: DateTime.t() | nil

@@ -701,8 +701,6 @@ defmodule AgentJidoWeb.ContentAssistantModalComponent do
       llm_enabled?(enhancement_opts)
   end
 
-  defp should_start_progressive_enhancement?(_response, _enhancement_opts), do: false
-
   defp assistant_opts(socket, turnstile_token, stage) do
     retrieval_opts = [mode: search_retrieval_mode(), graph: true]
 

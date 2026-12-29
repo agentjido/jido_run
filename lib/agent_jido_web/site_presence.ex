@@ -17,7 +17,7 @@ defmodule AgentJidoWeb.SitePresence do
     Phoenix.PubSub.subscribe(AgentJido.PubSub, @topic)
   end
 
-  @spec track_socket(Phoenix.LiveView.Socket.t()) :: {:ok, map()} | {:error, term()}
+  @spec track_socket(Phoenix.LiveView.Socket.t()) :: {:ok, binary()} | {:error, term()}
   def track_socket(socket) do
     Presence.track(self(), @topic, presence_key(socket), presence_meta(socket))
   end

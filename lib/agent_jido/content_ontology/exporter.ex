@@ -109,7 +109,6 @@ defmodule AgentJido.ContentOntology.Exporter do
 
     triples =
       MapSet.new()
-      |> add_export_dataset_node(now)
       |> add_tag_nodes(tag_labels)
       |> add_source_nodes(source_docs)
       |> add_web_nodes(web_docs, web_doc_uri_by_id)
@@ -141,6 +140,7 @@ defmodule AgentJido.ContentOntology.Exporter do
         source_uri_by_path
       )
       |> add_versions_for_web_docs(web_docs, source_uri_by_path, web_doc_uri_by_id, git_commit_hash, now)
+      |> add_export_dataset_node(now)
 
     body =
       triples

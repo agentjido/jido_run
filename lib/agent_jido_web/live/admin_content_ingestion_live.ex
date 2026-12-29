@@ -458,8 +458,6 @@ defmodule AgentJidoWeb.AdminContentIngestionLive do
     end
   end
 
-  defp ingest_opts(_mode, _source_id, _socket), do: {:error, "Unsupported ingestion action."}
-
   defp run_label(:ingest_all, _source_id), do: "Ingest all sources"
   defp run_label(:ingest_needs_refresh, _source_id), do: "Ingest needs refresh"
   defp run_label(:ingest_source, source_id), do: "Re-ingest #{source_id}"
