@@ -1,5 +1,5 @@
 defmodule AgentJido.Demos.PluginBasicsAgentTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias AgentJido.Demos.PluginBasics.AddNoteAction
   alias AgentJido.Demos.PluginBasicsAgent

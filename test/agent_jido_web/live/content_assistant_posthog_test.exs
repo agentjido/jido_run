@@ -7,7 +7,12 @@ defmodule AgentJidoWeb.ContentAssistantPostHogTest do
   alias AgentJido.ContentAssistant.Result
 
   defmodule ContentAssistantStub do
-    def respond("agents", _opts) do
+    def respond(query, _opts) do
+      notify_test({:assistant_task, self()})
+      reply(query)
+    end
+
+    defp reply("agents") do
       {:ok,
        %Response{
          query: "agents",
@@ -31,7 +36,7 @@ defmodule AgentJidoWeb.ContentAssistantPostHogTest do
        }}
     end
 
-    def respond("none", _opts) do
+    defp reply("none") do
       {:ok,
        %Response{
          query: "none",
@@ -105,20 +110,9 @@ defmodule AgentJidoWeb.ContentAssistantPostHogTest do
     |> form("form[phx-submit='submit']", assistant: %{q: "agents"})
     |> render_submit()
 
-    assert_eventually(fn ->
-      updated_html = render(view)
-      updated_html =~ ~s(id="primary-nav-content-assistant-modal-answer") and updated_html =~ "ph-mask"
-    end)
-
-    assert_eventually(fn ->
-      submitted =
-        lifecycle_event("content_assistant_query_submitted", "content-assistant-test-visitor")
-
-      completed =
-        lifecycle_event("content_assistant_query_completed", "content-assistant-test-visitor")
-
-      submitted && completed
-    end)
+    updated_html = render_after_assistant(view)
+    assert updated_html =~ ~s(id="primary-nav-content-assistant-modal-answer")
+    assert updated_html =~ "ph-mask"
 
     submitted = lifecycle_event("content_assistant_query_submitted", "content-assistant-test-visitor")
     completed = lifecycle_event("content_assistant_query_completed", "content-assistant-test-visitor")
@@ -140,14 +134,9 @@ defmodule AgentJidoWeb.ContentAssistantPostHogTest do
     |> form("form[phx-submit='submit']", assistant: %{q: "none"})
     |> render_submit()
 
-    assert_eventually(fn ->
-      updated_html = render(view)
-      updated_html =~ ~s(id="primary-nav-content-assistant-modal-empty") and updated_html =~ "ph-mask"
-    end)
-
-    assert_eventually(fn ->
-      lifecycle_event("content_assistant_query_no_results", "content-assistant-test-visitor")
-    end)
+    updated_html = render_after_assistant(view)
+    assert updated_html =~ ~s(id="primary-nav-content-assistant-modal-empty")
+    assert updated_html =~ "ph-mask"
 
     no_results = lifecycle_event("content_assistant_query_no_results", "content-assistant-test-visitor")
 
@@ -181,16 +170,8 @@ defmodule AgentJidoWeb.ContentAssistantPostHogTest do
     end)
   end
 
-  defp assert_eventually(fun, attempts \\ 25)
-
-  defp assert_eventually(fun, attempts) when attempts > 0 do
-    if fun.() do
-      assert true
-    else
-      Process.sleep(40)
-      assert_eventually(fun, attempts - 1)
-    end
+  defp render_after_assistant(view) do
+    assert_receive {:assistant_task, task_pid}
+    render_after_exit(view, task_pid)
   end
-
-  defp assert_eventually(_fun, 0), do: flunk("condition not met in time")
 end

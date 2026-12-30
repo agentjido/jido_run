@@ -10,7 +10,7 @@ defmodule AgentJidoWeb.ContentGenerator.EntryStatus do
 
   @spec derive(map(), map() | nil, keyword()) :: map()
   def derive(entry, latest_run_entry, opts \\ []) do
-    page_index = Keyword.get(opts, :page_index, PathResolver.page_index())
+    page_index = Keyword.get_lazy(opts, :page_index, &PathResolver.page_index/0)
     docs_format = Keyword.get(opts, :docs_format, :tag)
 
     case PathResolver.resolve(entry, page_index: page_index, docs_format: docs_format) do

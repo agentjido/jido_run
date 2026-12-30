@@ -1,5 +1,5 @@
 defmodule AgentJido.AccountsTest do
-  use AgentJido.DataCase
+  use AgentJido.DataCase, async: true
 
   alias AgentJido.Accounts
 

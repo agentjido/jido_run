@@ -11,7 +11,12 @@ defmodule AgentJidoWeb.ContentAssistantModalComponentTest do
   alias AgentJido.QueryLogs.QueryLog
 
   defmodule ContentAssistantStub do
-    def respond("agents", _opts) do
+    def respond(query, _opts) do
+      notify_test({:assistant_task, self()})
+      reply(query)
+    end
+
+    defp reply("agents") do
       {:ok,
        %Response{
          query: "agents",
@@ -35,7 +40,7 @@ defmodule AgentJidoWeb.ContentAssistantModalComponentTest do
        }}
     end
 
-    def respond("none", _opts) do
+    defp reply("none") do
       {:ok,
        %Response{
          query: "none",
@@ -51,7 +56,7 @@ defmodule AgentJidoWeb.ContentAssistantModalComponentTest do
        }}
     end
 
-    def respond("jido", _opts) do
+    defp reply("jido") do
       {:ok,
        %Response{
          query: "jido",
@@ -75,7 +80,7 @@ defmodule AgentJidoWeb.ContentAssistantModalComponentTest do
        }}
     end
 
-    def respond("hexdocs", _opts) do
+    defp reply("hexdocs") do
       {:ok,
        %Response{
          query: "hexdocs",
@@ -106,7 +111,7 @@ defmodule AgentJidoWeb.ContentAssistantModalComponentTest do
        }}
     end
 
-    def respond(_query, _opts) do
+    defp reply(_query) do
       {:ok,
        %Response{
          query: "",
@@ -128,9 +133,7 @@ defmodule AgentJidoWeb.ContentAssistantModalComponentTest do
 
     @spec respond(String.t(), keyword()) :: {:ok, Response.t()}
     def respond(query, opts \\ []) do
-      if pid = :persistent_term.get({__MODULE__, :test_pid}, nil) do
-        send(pid, {:modal_opts_capture, query, opts})
-      end
+      notify_test({:modal_opts_capture, query, opts})
 
       {:ok,
        %Response{
@@ -199,27 +202,19 @@ defmodule AgentJidoWeb.ContentAssistantModalComponentTest do
     |> form("form[phx-submit='submit']", assistant: %{q: "agents"})
     |> render_submit()
 
-    assert_eventually(fn ->
-      html = render(view)
-      html =~ ~s(id="primary-nav-content-assistant-modal-answer")
-    end)
+    assert render_after_assistant(view) =~ ~s(id="primary-nav-content-assistant-modal-answer")
 
     view
     |> element("a[href='/docs/concepts/agents']")
     |> render_click()
 
-    assert_eventually(fn ->
-      AgentJido.Repo.exists?(
-        from(e in AnalyticsEvent,
-          where: e.event == "content_assistant_reference_clicked" and e.source == "content_assistant"
-        )
-      )
-    end)
+    assert AgentJido.Repo.exists?(
+             from(e in AnalyticsEvent,
+               where: e.event == "content_assistant_reference_clicked" and e.source == "content_assistant"
+             )
+           )
 
-    assert_eventually(fn ->
-      query_log = latest_query_log("agents")
-      query_log && query_log.source == "content_assistant" && query_log.status == "success"
-    end)
+    assert %{source: "content_assistant", status: "success"} = latest_query_log("agents")
   end
 
   test "tracks no-results feedback events", %{conn: conn} do
@@ -229,10 +224,7 @@ defmodule AgentJidoWeb.ContentAssistantModalComponentTest do
     |> form("form[phx-submit='submit']", assistant: %{q: "none"})
     |> render_submit()
 
-    assert_eventually(fn ->
-      html = render(view)
-      html =~ ~s(id="primary-nav-content-assistant-modal-empty")
-    end)
+    assert render_after_assistant(view) =~ ~s(id="primary-nav-content-assistant-modal-empty")
 
     assert has_element?(view, "#primary-nav-content-assistant-modal-no-results-feedback button[title='Not helpful']")
 
@@ -240,30 +232,22 @@ defmodule AgentJidoWeb.ContentAssistantModalComponentTest do
     |> form("#primary-nav-content-assistant-modal-no-results-feedback-form", feedback: %{note: "Need agent docs"})
     |> render_submit()
 
-    assert_eventually(fn ->
-      AgentJido.Repo.exists?(
-        from(e in AnalyticsEvent,
-          where:
-            e.event == "feedback_submitted" and e.source == "content_assistant" and
-              e.channel == "content_assistant_no_results"
-        )
-      )
-    end)
+    assert AgentJido.Repo.exists?(
+             from(e in AnalyticsEvent,
+               where:
+                 e.event == "feedback_submitted" and e.source == "content_assistant" and
+                   e.channel == "content_assistant_no_results"
+             )
+           )
 
-    assert_eventually(fn ->
-      query_log = latest_query_log("none")
-      query_log && query_log.source == "content_assistant" && query_log.status == "no_results"
-    end)
+    assert %{source: "content_assistant", status: "no_results"} = latest_query_log("none")
   end
 
   test "uses fast defaults for modal search execution", %{conn: conn} do
-    :persistent_term.put({AssistantOptsCaptureStub, :test_pid}, self())
     original_module = Application.get_env(:agent_jido, :content_assistant_module)
     Application.put_env(:agent_jido, :content_assistant_module, AssistantOptsCaptureStub)
 
     on_exit(fn ->
-      :persistent_term.erase({AssistantOptsCaptureStub, :test_pid})
-
       if original_module do
         Application.put_env(:agent_jido, :content_assistant_module, original_module)
       else
@@ -291,16 +275,13 @@ defmodule AgentJidoWeb.ContentAssistantModalComponentTest do
     |> form("form[phx-submit='submit']", assistant: %{q: "hexdocs"})
     |> render_submit()
 
-    assert_eventually(fn ->
-      html = render(view)
-
-      html =~ "HexDocs" and
-        html =~ "Jido.Agent" and
-        html =~ "Opens in new tab" and
-        html =~ ~s(href="https://hexdocs.pm/jido/Jido.Agent.html") and
-        html =~ ~s(target="_blank") and
-        html =~ ~s(href="/ecosystem/jido")
-    end)
+    html = render_after_assistant(view)
+    assert html =~ "HexDocs"
+    assert html =~ "Jido.Agent"
+    assert html =~ "Opens in new tab"
+    assert html =~ ~s(href="https://hexdocs.pm/jido/Jido.Agent.html")
+    assert html =~ ~s(target="_blank")
+    assert html =~ ~s(href="/ecosystem/jido")
   end
 
   test "renders lazy turnstile metadata for the modal when verification is enabled", %{conn: conn} do
@@ -335,17 +316,13 @@ defmodule AgentJidoWeb.ContentAssistantModalComponentTest do
     seed_query_log(identity, "gamma", "success", 5, NaiveDateTime.add(base_time, 3, :second))
     seed_query_log(identity, "delta", "success", 1, NaiveDateTime.add(base_time, 4, :second))
 
-    {:ok, view, _html} = live_isolated(conn, ModalHarnessLive)
+    {:ok, _view, html} = live_isolated(conn, ModalHarnessLive)
 
-    assert_eventually(fn ->
-      html = render(view)
-
-      html =~ "Recent thread" and
-        html =~ "delta" and
-        html =~ "gamma" and
-        html =~ "beta" and
-        not String.contains?(html, "alpha")
-    end)
+    assert html =~ "Recent thread"
+    assert html =~ "delta"
+    assert html =~ "gamma"
+    assert html =~ "beta"
+    refute html =~ "alpha"
   end
 
   test "recent thread items are clickable and rerun that query", %{conn: conn} do
@@ -355,28 +332,25 @@ defmodule AgentJidoWeb.ContentAssistantModalComponentTest do
     |> form("form[phx-submit='submit']", assistant: %{q: "agents"})
     |> render_submit()
 
-    assert_eventually(fn ->
-      html = render(view)
-      html =~ "Agent overview" and html =~ "agents"
-    end)
+    html = render_after_assistant(view)
+    assert html =~ "Agent overview"
+    assert html =~ "agents"
 
     view
     |> form("form[phx-submit='submit']", assistant: %{q: "jido"})
     |> render_submit()
 
-    assert_eventually(fn ->
-      html = render(view)
-      html =~ "Jido docs result" and html =~ "jido"
-    end)
+    html = render_after_assistant(view)
+    assert html =~ "Jido docs result"
+    assert html =~ "jido"
 
     view
     |> element("button[phx-value-q='agents']")
     |> render_click()
 
-    assert_eventually(fn ->
-      html = render(view)
-      html =~ "Agent overview" and html =~ ~s(value="agents")
-    end)
+    html = render_after_assistant(view)
+    assert html =~ "Agent overview"
+    assert html =~ ~s(value="agents")
   end
 
   defp latest_query_log(query) when is_binary(query) do
@@ -406,16 +380,8 @@ defmodule AgentJidoWeb.ContentAssistantModalComponentTest do
     )
   end
 
-  defp assert_eventually(fun, attempts \\ 60)
-
-  defp assert_eventually(fun, attempts) when attempts > 0 do
-    if fun.() do
-      :ok
-    else
-      Process.sleep(25)
-      assert_eventually(fun, attempts - 1)
-    end
+  defp render_after_assistant(view) do
+    assert_receive {:assistant_task, task_pid}
+    render_after_exit(view, task_pid)
   end
-
-  defp assert_eventually(_fun, 0), do: flunk("expected condition to become true")
 end

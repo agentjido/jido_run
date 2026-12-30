@@ -1,5 +1,5 @@
 defmodule AgentJido.Demos.ScheduleDirectiveAgentTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias AgentJido.Demos.ScheduleDirectiveAgent
   alias Jido.AgentServer
@@ -7,6 +7,7 @@ defmodule AgentJido.Demos.ScheduleDirectiveAgentTest do
 
   test "start_timer transitions to ticked via scheduled signal" do
     {:ok, pid} = start_server()
+    watch_signals(pid)
 
     {:ok, agent} =
       AgentServer.call(
@@ -16,12 +17,10 @@ defmodule AgentJido.Demos.ScheduleDirectiveAgentTest do
 
     assert agent.state.status == :waiting
 
-    assert_eventually(fn ->
-      {:ok, state} = AgentServer.state(pid)
-      state.agent.state.status == :ticked
-    end)
+    assert_receive {:signal_processed, "timer.tick"}, 1_000
 
     {:ok, state} = AgentServer.state(pid)
+    assert state.agent.state.status == :ticked
     assert state.agent.state.tick_count == 1
   end
 
@@ -34,10 +33,7 @@ defmodule AgentJido.Demos.ScheduleDirectiveAgentTest do
         Signal.new!("start_retry", %{max_attempts: 3, retry_delay_ms: 30}, source: "/test")
       )
 
-    assert_eventually(fn ->
-      {:ok, state} = AgentServer.state(pid)
-      state.agent.state.status == :completed
-    end)
+    assert {:ok, %{status: :completed}} = AgentServer.await_completion(pid, timeout: 1_000)
 
     {:ok, state} = AgentServer.state(pid)
     assert state.agent.state.attempts == 3
@@ -65,16 +61,21 @@ defmodule AgentJido.Demos.ScheduleDirectiveAgentTest do
     {:ok, pid}
   end
 
-  defp assert_eventually(fun, attempts \\ 60)
+  # Forwards Jido's signal-processed telemetry from this test's server only.
+  defp watch_signals(server_pid) do
+    test_pid = self()
+    handler_id = {__MODULE__, make_ref()}
 
-  defp assert_eventually(fun, attempts) when attempts > 0 do
-    if fun.() do
-      :ok
-    else
-      Process.sleep(25)
-      assert_eventually(fun, attempts - 1)
-    end
+    :ok =
+      :telemetry.attach(
+        handler_id,
+        [:jido, :agent_server, :signal, :stop],
+        fn _event, _measurements, metadata, _config ->
+          if self() == server_pid, do: send(test_pid, {:signal_processed, metadata[:signal_type]})
+        end,
+        nil
+      )
+
+    on_exit(fn -> :telemetry.detach(handler_id) end)
   end
-
-  defp assert_eventually(_fun, 0), do: flunk("expected condition to become true")
 end

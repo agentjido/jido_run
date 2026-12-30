@@ -33,10 +33,10 @@ defmodule AgentJido.QueryLogs.QueryLog do
   end
 
   @type t :: %__MODULE__{
-          id: Ecto.UUID.t(),
-          source: String.t(),
-          channel: String.t(),
-          query: String.t(),
+          id: Ecto.UUID.t() | nil,
+          source: String.t() | nil,
+          channel: String.t() | nil,
+          query: String.t() | nil,
           query_hash: String.t() | nil,
           status: String.t(),
           results_count: non_neg_integer(),

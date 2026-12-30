@@ -244,8 +244,6 @@ defmodule AgentJido.ContentAssistant do
     |> Enum.sort_by(fn %Result{score: score} -> score_value(score) end, :desc)
   end
 
-  defp dedupe_results(_results), do: []
-
   defp best_result(%Result{score: existing_score} = existing, result, score) do
     if score_value(score) > score_value(existing_score), do: result, else: existing
   end
@@ -422,8 +420,6 @@ defmodule AgentJido.ContentAssistant do
       _ -> "content_assistant_page"
     end
   end
-
-  defp link_channel(_opts), do: "content_assistant_page"
 
   defp related_queries(query, opts) when is_binary(query) and is_list(opts) do
     retrieval_module = Keyword.get(opts, :retrieval_module, retrieval_module())

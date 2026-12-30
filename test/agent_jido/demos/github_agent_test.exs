@@ -13,6 +13,20 @@ defmodule AgentJido.Demos.GithubAgentTest do
   alias Jido.Tools.Github.Issues.Find
 
   @moduletag :github_agent
+
+  # Tentacat and the GitHub tools are optional and absent from the default build;
+  # without this, compiling the excluded module warns on every `mix test`.
+  @compile {:no_warn_undefined,
+            [
+              Tentacat.Client,
+              Tentacat.Issues,
+              Jido.Tools.Github.IssueComments.Create,
+              Jido.Tools.Github.IssueComments.List,
+              Jido.Tools.Github.Issues.Find,
+              Jido.Tools.Github.Issues.List,
+              Jido.Tools.Github.Pulls.List,
+              Jido.Tools.Github.Webhooks.List
+            ]}
   @owner "agentjido"
   @repo "agentjido_xyz"
 

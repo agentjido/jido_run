@@ -78,6 +78,4 @@ defmodule AgentJido.ContentAssistant.URL do
   defp internal_host?(host) when is_binary(host) do
     host in AgentJido.Site.internal_hosts()
   end
-
-  defp internal_host?(_host), do: false
 end

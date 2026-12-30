@@ -1,5 +1,5 @@
 defmodule AgentJidoWeb.OperatorDashboardTest do
-  use AgentJidoWeb.ConnCase, async: false
+  use AgentJidoWeb.ConnCase, async: true
 
   import AgentJido.AccountsFixtures
   import Phoenix.LiveViewTest
@@ -32,7 +32,8 @@ defmodule AgentJidoWeb.OperatorDashboardTest do
       @tag timeout: 180_000
       test "mounts for an admin", %{conn: conn} do
         conn = log_in_user(conn, admin_user_fixture())
-        assert {:ok, _view, html} = live(conn, unquote(path))
+        # Jido Studio (a dependency) renders forms without ids.
+        assert {:ok, _view, html} = live(conn, unquote(path), on_error: [missing_form_id: :ignore])
         assert html =~ unquote(marker)
       end
     end

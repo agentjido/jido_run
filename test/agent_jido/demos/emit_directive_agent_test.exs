@@ -1,5 +1,5 @@
 defmodule AgentJido.Demos.EmitDirectiveAgentTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias AgentJido.Demos.EmitDirective.{
     CreateOrderAction,

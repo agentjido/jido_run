@@ -93,7 +93,7 @@ defmodule AgentJido.ExamplesTest do
 
       assert example.status == :live
       assert example.live_view_module == live_view_module
-      assert example.source_files != []
+      assert [_ | _] = example.source_files
       assert Enum.map(example.sources, & &1.path) == example.source_files
       assert Enum.all?(example.source_files, &File.exists?/1)
     end)

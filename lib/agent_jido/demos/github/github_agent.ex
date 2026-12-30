@@ -206,7 +206,7 @@ defmodule AgentJido.Demos.GithubAgent do
   end
 
   defp thinking_meta(snap) do
-    details = snap.details || %{}
+    details = snap.details
     meta = %{}
 
     meta =

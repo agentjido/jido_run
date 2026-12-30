@@ -95,8 +95,17 @@ defmodule AgentJido.MCP.HTTPClient do
 
   defp http_options(endpoint) do
     case URI.parse(endpoint) do
-      %URI{scheme: "https"} -> [ssl: [{:verify, :verify_peer}]]
-      _other -> []
+      %URI{scheme: "https"} ->
+        [
+          ssl: [
+            verify: :verify_peer,
+            cacerts: :public_key.cacerts_get(),
+            customize_hostname_check: [match_fun: :public_key.pkix_verify_hostname_match_fun(:https)]
+          ]
+        ]
+
+      _other ->
+        []
     end
   end
 

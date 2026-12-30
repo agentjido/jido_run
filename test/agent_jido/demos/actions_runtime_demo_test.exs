@@ -1,5 +1,5 @@
 defmodule AgentJido.Demos.ActionsRuntimeDemoTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias AgentJido.Demos.ActionsRuntimeDemo
 

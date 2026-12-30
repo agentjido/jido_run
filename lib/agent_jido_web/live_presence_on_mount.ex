@@ -10,7 +10,7 @@ defmodule AgentJidoWeb.LivePresenceOnMount do
   def on_mount(:track_live_presence, _params, _session, socket) do
     if Phoenix.LiveView.connected?(socket) do
       case SitePresence.track_socket(socket) do
-        {:ok, _meta} ->
+        {:ok, _ref} ->
           :ok
 
         {:error, {:already_tracked, _pid, _topic, _key}} ->

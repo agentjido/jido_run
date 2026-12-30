@@ -1,5 +1,5 @@
 defmodule AgentJido.Demos.AddressNormalizationAgentTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias AgentJido.Demos.AddressNormalization.{ExecuteAction, ResetAction}
   alias AgentJido.Demos.AddressNormalizationAgent

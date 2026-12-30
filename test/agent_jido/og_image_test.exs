@@ -1,5 +1,5 @@
 defmodule AgentJido.OGImageTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias AgentJido.OGImage
   alias AgentJido.OGImage.Descriptor

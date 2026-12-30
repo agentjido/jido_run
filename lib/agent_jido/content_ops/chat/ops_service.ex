@@ -278,7 +278,7 @@ defmodule AgentJido.ContentOps.Chat.OpsService do
   defp related_line(label, value), do: "#{label}: #{value}"
 
   defp merged_labels(base, extra) do
-    ((base || []) ++ normalize_labels(extra))
+    (base ++ normalize_labels(extra))
     |> normalize_labels()
   end
 
@@ -393,7 +393,6 @@ defmodule AgentJido.ContentOps.Chat.OpsService do
 
     case level do
       :warning -> Logger.warning(message)
-      :error -> Logger.error(message)
       _ -> Logger.info(message)
     end
   end

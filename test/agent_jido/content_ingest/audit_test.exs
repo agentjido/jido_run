@@ -1,5 +1,5 @@
 defmodule AgentJido.ContentIngest.AuditTest do
-  use AgentJido.DataCase, async: false
+  use AgentJido.DataCase, async: true
 
   alias AgentJido.ContentIngest.Audit
   alias AgentJido.ContentIngest.Ingestor

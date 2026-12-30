@@ -1,5 +1,5 @@
 defmodule AgentJido.AnalyticsTest do
-  use AgentJido.DataCase, async: false
+  use AgentJido.DataCase, async: true
 
   import AgentJido.AccountsFixtures
 

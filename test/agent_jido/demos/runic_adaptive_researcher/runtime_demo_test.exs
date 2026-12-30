@@ -13,7 +13,9 @@ defmodule AgentJido.Demos.RunicAdaptiveResearcher.RuntimeDemoTest do
     assert demo.selected_workflow == :phase_2_full
     assert demo.summary_length > 180
     assert demo.article_markdown =~ "## Research Sources"
-    assert Enum.map(demo.phase_2_graph.nodes, & &1.name) == [:build_outline, :draft_article, :edit_and_assemble]
+    # Graph nodes come from the workflow's component map, so their order is unspecified.
+    assert demo.phase_2_graph.nodes |> Enum.map(& &1.name) |> Enum.sort() ==
+             [:build_outline, :draft_article, :edit_and_assemble]
   end
 
   test "thin topic selects the slim adaptive branch" do
@@ -26,6 +28,6 @@ defmodule AgentJido.Demos.RunicAdaptiveResearcher.RuntimeDemoTest do
     assert demo.selected_workflow == :phase_2_slim
     assert demo.summary_length < 180
     assert demo.article_markdown =~ "## Takeaway"
-    assert Enum.map(demo.phase_2_graph.nodes, & &1.name) == [:draft_article, :edit_and_assemble]
+    assert demo.phase_2_graph.nodes |> Enum.map(& &1.name) |> Enum.sort() == [:draft_article, :edit_and_assemble]
   end
 end

@@ -175,8 +175,7 @@ defmodule AgentJido.MixProject do
 
   defp dialyzer do
     [
-      ignore_warnings: ".dialyzer_ignore.exs",
-      plt_add_apps: [:mix]
+      plt_add_apps: [:mix, :nostrum]
     ]
   end
 end
