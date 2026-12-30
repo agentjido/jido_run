@@ -10,8 +10,6 @@ defmodule AgentJido.OGImage do
   alias AgentJido.OGImage.Templates
 
   @ets_table :og_image_cache
-  @image_width 1200
-  @image_height 630
   @default_cache_ttl_ms :timer.hours(24)
 
   @type image_result :: {:ok, binary(), Descriptor.t()} | {:error, term()}
@@ -93,7 +91,7 @@ defmodule AgentJido.OGImage do
   defp render_descriptor(descriptor) do
     svg = Templates.render_svg(descriptor)
 
-    with {:ok, image} <- Image.from_svg(svg, width: @image_width, height: @image_height) do
+    with {:ok, image} <- Image.from_svg(svg) do
       Image.write(image, :memory, suffix: ".png")
     end
   end

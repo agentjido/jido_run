@@ -1,5 +1,5 @@
 defmodule AgentJido.Demos.SkillsMultiAgentOrchestrationOrchestratorTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true, group: :skill_registry
 
   alias AgentJido.Demos.SkillsMultiAgentOrchestration.Orchestrator
 

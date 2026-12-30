@@ -1,5 +1,5 @@
 defmodule AgentJido.MCP.StdioTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   @moduletag timeout: 45_000
 

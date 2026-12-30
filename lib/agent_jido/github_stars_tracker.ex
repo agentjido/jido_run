@@ -401,8 +401,6 @@ defmodule AgentJido.GithubStarsTracker do
     end
   end
 
-  defp parse_repo_from_url(_), do: :error
-
   defp build_repo_url(owner, repo, ""), do: "https://github.com/#{owner}/#{repo}"
   defp build_repo_url(_owner, _repo, github_url), do: github_url
 

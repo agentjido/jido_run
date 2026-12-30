@@ -17,14 +17,14 @@ defmodule AgentJidoWeb.SitePresence do
     Phoenix.PubSub.subscribe(AgentJido.PubSub, @topic)
   end
 
-  @spec track_socket(Phoenix.LiveView.Socket.t()) :: {:ok, map()} | {:error, term()}
+  @spec track_socket(Phoenix.LiveView.Socket.t()) :: {:ok, binary()} | {:error, term()}
   def track_socket(socket) do
     Presence.track(self(), @topic, presence_key(socket), presence_meta(socket))
   end
 
-  @spec snapshot() :: snapshot()
-  def snapshot do
-    presences = Presence.list(@topic)
+  @spec snapshot(String.t()) :: snapshot()
+  def snapshot(topic \\ @topic) do
+    presences = Presence.list(topic)
 
     %{
       active_visitors: map_size(presences),

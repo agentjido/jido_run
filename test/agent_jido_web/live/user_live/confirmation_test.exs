@@ -1,5 +1,5 @@
 defmodule AgentJidoWeb.UserLive.ConfirmationTest do
-  use AgentJidoWeb.ConnCase, async: false
+  use AgentJidoWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
   import AgentJido.AccountsFixtures

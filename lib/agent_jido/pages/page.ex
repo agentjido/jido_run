@@ -54,7 +54,7 @@ defmodule AgentJido.Pages.Page do
   - `livebook` - Nested Livebook integration metadata
   """
 
-  @github_repo "https://github.com/agentjido/agentjido_xyz"
+  @github_repo "https://github.com/agentjido/jido_run"
   alias AgentJido.Html.CodeEntityDecoder
 
   @schema Zoi.struct(
@@ -139,7 +139,7 @@ defmodule AgentJido.Pages.Page do
                   },
                   description: "Validation metadata"
                 )
-                |> Zoi.default(%{}),
+                |> Zoi.optional(),
               freshness:
                 Zoi.map(
                   %{
@@ -172,7 +172,7 @@ defmodule AgentJido.Pages.Page do
                   },
                   description: "SEO metadata"
                 )
-                |> Zoi.default(%{}),
+                |> Zoi.optional(),
               quality:
                 Zoi.map(
                   %{
@@ -188,7 +188,7 @@ defmodule AgentJido.Pages.Page do
                   },
                   description: "Quality assessment metadata"
                 )
-                |> Zoi.default(%{}),
+                |> Zoi.optional(),
               livebook:
                 Zoi.map(
                   %{
@@ -206,7 +206,7 @@ defmodule AgentJido.Pages.Page do
                   },
                   description: "Livebook integration metadata"
                 )
-                |> Zoi.default(%{})
+                |> Zoi.optional()
             },
             coerce: true
           )
@@ -219,7 +219,7 @@ defmodule AgentJido.Pages.Page do
   @doc """
   Returns the Zoi schema for introspection.
   """
-  @spec schema() :: Zoi.t()
+  @spec schema() :: Zoi.schema()
   def schema, do: @schema
 
   @doc """

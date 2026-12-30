@@ -50,8 +50,6 @@ defmodule AgentJido.ContentGen.RunicEntryRunner do
     :ok
   end
 
-  defp stop_server(_pid), do: :ok
-
   defp feed(pid, entry, run_opts) do
     signal =
       Jido.Signal.new!(

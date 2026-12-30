@@ -1,5 +1,5 @@
 defmodule AgentJidoWeb.JidoExampleLiveTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true, group: :skill_registry
 
   import Phoenix.ConnTest
   import Phoenix.LiveViewTest

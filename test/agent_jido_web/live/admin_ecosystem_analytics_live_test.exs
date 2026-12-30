@@ -1,5 +1,5 @@
 defmodule AgentJidoWeb.AdminEcosystemAnalyticsLiveTest do
-  use AgentJidoWeb.ConnCase, async: false
+  use AgentJidoWeb.ConnCase, async: true
 
   import AgentJido.AccountsFixtures
   import Phoenix.LiveViewTest

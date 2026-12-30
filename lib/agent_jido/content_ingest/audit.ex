@@ -207,7 +207,7 @@ defmodule AgentJido.ContentIngest.Audit do
   def source_report(_source_id, _opts), do: nil
 
   defp inventory_sources(opts) do
-    sources = Keyword.get(opts, :sources, Inventory.build(only: Keyword.get(opts, :only)))
+    sources = Keyword.get_lazy(opts, :sources, fn -> Inventory.build(only: Keyword.get(opts, :only)) end)
 
     if Enum.all?(sources, &match?(%Source{}, &1)) do
       sources

@@ -1,5 +1,5 @@
 defmodule AgentJido.ContentIngest.EcosystemDocs.SyncTest do
-  use AgentJido.DataCase, async: false
+  use AgentJido.DataCase, async: true
 
   import Ecto.Query
 

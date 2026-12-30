@@ -75,6 +75,33 @@ defmodule AgentJidoWeb.ConnCase do
     |> Plug.Conn.put_session(:user_token, token)
   end
 
+  @doc """
+  Sends `message` to the test that started the current LiveView.
+
+  Call it from a stub running in the LiveView or in a task it started: their
+  `$callers` end with the test process.
+  """
+  def notify_test(message) do
+    send(List.last(Process.get(:"$callers")), message)
+  end
+
+  @doc """
+  Waits for `pid` to exit, then renders `view`.
+
+  LiveView tasks send their result to the LiveView before they exit, so the
+  render reflects it. Pair it with a stub that calls `notify_test({tag, self()})`.
+  """
+  def render_after_exit(view, pid) do
+    ref = Process.monitor(pid)
+
+    receive do
+      {:DOWN, ^ref, :process, ^pid, _reason} -> Phoenix.LiveViewTest.render(view)
+    after
+      ExUnit.configuration()[:assert_receive_timeout] ->
+        ExUnit.Assertions.flunk("expected #{inspect(pid)} to exit")
+    end
+  end
+
   defp maybe_set_token_authenticated_at(_token, nil), do: nil
 
   defp maybe_set_token_authenticated_at(token, authenticated_at) do

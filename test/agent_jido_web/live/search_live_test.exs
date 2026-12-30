@@ -1,5 +1,5 @@
 defmodule AgentJidoWeb.ContentAssistantLiveTest do
-  use AgentJidoWeb.ConnCase, async: false
+  use AgentJidoWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
   import Plug.Conn
@@ -16,9 +16,12 @@ defmodule AgentJidoWeb.ContentAssistantLiveTest do
     @moduledoc false
 
     @spec respond(String.t(), keyword()) :: {:ok, Response.t()}
-    def respond(query, _opts \\ [])
+    def respond(query, _opts \\ []) do
+      AgentJidoWeb.ConnCase.notify_test({:assistant_task, self()})
+      reply(query)
+    end
 
-    def respond("arcana", _opts) do
+    defp reply("arcana") do
       {:ok,
        %Response{
          query: "arcana",
@@ -56,8 +59,11 @@ defmodule AgentJidoWeb.ContentAssistantLiveTest do
        }}
     end
 
-    def respond("slow", _opts) do
-      Process.sleep(100)
+    # Holds the loading state until the test releases it.
+    defp reply("slow") do
+      receive do
+        :release -> :ok
+      end
 
       {:ok,
        %Response{
@@ -74,7 +80,7 @@ defmodule AgentJidoWeb.ContentAssistantLiveTest do
        }}
     end
 
-    def respond("backend-down", _opts) do
+    defp reply("backend-down") do
       {:ok,
        %Response{
          query: "backend-down",
@@ -90,7 +96,7 @@ defmodule AgentJidoWeb.ContentAssistantLiveTest do
        }}
     end
 
-    def respond("fallback", _opts) do
+    defp reply("fallback") do
       {:ok,
        %Response{
          query: "fallback",
@@ -114,7 +120,7 @@ defmodule AgentJidoWeb.ContentAssistantLiveTest do
        }}
     end
 
-    def respond("hexdocs", _opts) do
+    defp reply("hexdocs") do
       {:ok,
        %Response{
          query: "hexdocs",
@@ -145,7 +151,7 @@ defmodule AgentJidoWeb.ContentAssistantLiveTest do
        }}
     end
 
-    def respond(_query, _opts) do
+    defp reply(_query) do
       {:ok,
        %Response{
          query: "",
@@ -167,9 +173,8 @@ defmodule AgentJidoWeb.ContentAssistantLiveTest do
 
     @spec respond(String.t(), keyword()) :: {:ok, Response.t()}
     def respond(query, _opts \\ []) do
-      if pid = :persistent_term.get({__MODULE__, :test_pid}, nil) do
-        send(pid, {:counting_stub_called, query})
-      end
+      AgentJidoWeb.ConnCase.notify_test({:assistant_task, self()})
+      AgentJidoWeb.ConnCase.notify_test({:counting_stub_called, query})
 
       {:ok,
        %Response{
@@ -200,9 +205,8 @@ defmodule AgentJidoWeb.ContentAssistantLiveTest do
 
     @spec respond(String.t(), keyword()) :: {:ok, Response.t()}
     def respond(query, opts \\ []) do
-      if pid = :persistent_term.get({__MODULE__, :test_pid}, nil) do
-        send(pid, {:assistant_opts_capture, query, opts})
-      end
+      AgentJidoWeb.ConnCase.notify_test({:assistant_task, self()})
+      AgentJidoWeb.ConnCase.notify_test({:assistant_opts_capture, query, opts})
 
       {:ok,
        %Response{
@@ -239,7 +243,10 @@ defmodule AgentJidoWeb.ContentAssistantLiveTest do
 
       assert loading_html =~ ~s(id="content-assistant-loading-state")
       assert loading_html =~ "Working on"
-      assert_state(view, ~s(id="content-assistant-no-results-state"))
+
+      assert_receive {:assistant_task, task_pid}
+      send(task_pid, :release)
+      assert_state(view, ~s(id="content-assistant-no-results-state"), task_pid)
     end
 
     test "renders answer with source labels and destination links", %{conn: conn} do
@@ -297,18 +304,13 @@ defmodule AgentJidoWeb.ContentAssistantLiveTest do
       reload_conn = with_content_assistant_stub(build_conn())
       {:ok, reload_view, _html} = mount_live(reload_conn, "/search?q=arcana")
 
-      html = assert_state(reload_view, ~s(id="content-assistant-answer-state"))
+      html = render(reload_view)
+      assert html =~ ~s(id="content-assistant-answer-state")
       assert html =~ ~s(value="arcana")
       assert html =~ "Arcana overview"
     end
 
     test "uses cached response on /search?q= reload without rerunning assistant", %{conn: conn} do
-      :persistent_term.put({CountingContentAssistantStub, :test_pid}, self())
-
-      on_exit(fn ->
-        :persistent_term.erase({CountingContentAssistantStub, :test_pid})
-      end)
-
       conn = with_content_assistant_module(conn, CountingContentAssistantStub)
       {:ok, view, _html} = mount_live(conn)
 
@@ -322,19 +324,14 @@ defmodule AgentJidoWeb.ContentAssistantLiveTest do
       _ = assert_state(view, ~s(id="content-assistant-answer-state"))
       reload_conn = with_content_assistant_module(build_conn(), CountingContentAssistantStub)
       {:ok, reload_view, _html} = mount_live(reload_conn, "/search?q=arcana")
-      html = assert_state(reload_view, ~s(id="content-assistant-answer-state"))
+      html = render(reload_view)
 
+      assert html =~ ~s(id="content-assistant-answer-state")
       assert html =~ "Cached answer for arcana"
-      refute_receive {:counting_stub_called, "arcana"}, 200
+      refute_received {:counting_stub_called, "arcana"}
     end
 
     test "uses fast defaults for global search execution", %{conn: conn} do
-      :persistent_term.put({AssistantOptsCaptureStub, :test_pid}, self())
-
-      on_exit(fn ->
-        :persistent_term.erase({AssistantOptsCaptureStub, :test_pid})
-      end)
-
       conn = with_content_assistant_module(conn, AssistantOptsCaptureStub)
       {:ok, view, _html} = mount_live(conn)
 
@@ -407,7 +404,7 @@ defmodule AgentJidoWeb.ContentAssistantLiveTest do
       assert success_measurements.latency_ms >= 0
       assert success_meta.query_length == 6
       assert success_meta.results_count == 3
-      refute_receive {:assistant_telemetry, @query_failure_event, _, _}, 50
+      refute_received {:assistant_telemetry, @query_failure_event, _, _}
     end
 
     test "emits issued and failure telemetry for failure flow", %{conn: conn} do
@@ -428,7 +425,7 @@ defmodule AgentJidoWeb.ContentAssistantLiveTest do
       assert is_integer(failure_measurements.latency_ms)
       assert failure_measurements.latency_ms >= 0
       assert failure_meta.query_length == String.length("backend-down")
-      refute_receive {:assistant_telemetry, @query_success_event, _, _}, 50
+      refute_received {:assistant_telemetry, @query_success_event, _, _}
     end
   end
 
@@ -487,16 +484,21 @@ defmodule AgentJidoWeb.ContentAssistantLiveTest do
     live(conn, path)
   end
 
+  # The response cache is shared; drop only entries produced by this module's stubs.
   defp clear_response_cache do
     table = :content_assistant_page_response_cache
 
     if :ets.whereis(table) != :undefined do
-      :ets.delete_all_objects(table)
+      for module <- [ContentAssistantStub, CountingContentAssistantStub, AssistantOptsCaptureStub] do
+        :ets.match_delete(table, {{:_, module, :_, :_, :_}, :_, :_})
+      end
     end
 
     :ok
   end
 
+  # Telemetry handlers are global, so forward only events emitted by this test's
+  # processes (the LiveView and its tasks list the test in $callers).
   defp attach_telemetry(events) do
     handler_id = "content-assistant-live-test-#{System.unique_integer([:positive, :monotonic])}"
     pid = self()
@@ -506,7 +508,9 @@ defmodule AgentJidoWeb.ContentAssistantLiveTest do
         handler_id,
         events,
         fn event, measurements, metadata, _config ->
-          send(pid, {:assistant_telemetry, event, measurements, metadata})
+          if pid in [self() | Process.get(:"$callers", [])] do
+            send(pid, {:assistant_telemetry, event, measurements, metadata})
+          end
         end,
         nil
       )
@@ -518,20 +522,15 @@ defmodule AgentJidoWeb.ContentAssistantLiveTest do
     :ok
   end
 
-  defp assert_state(view, state_id_fragment, attempts \\ 40)
-
-  defp assert_state(_view, state_id_fragment, 0) do
-    flunk("expected to render state #{state_id_fragment}")
+  # Stubs report the assistant task they run in; render once it has exited.
+  defp assert_state(view, state_id_fragment, task_pid \\ nil) do
+    html = render_after_exit(view, task_pid || receive_assistant_task())
+    assert html =~ state_id_fragment
+    html
   end
 
-  defp assert_state(view, state_id_fragment, attempts) do
-    html = render(view)
-
-    if html =~ state_id_fragment do
-      html
-    else
-      Process.sleep(10)
-      assert_state(view, state_id_fragment, attempts - 1)
-    end
+  defp receive_assistant_task do
+    assert_receive {:assistant_task, task_pid}
+    task_pid
   end
 end

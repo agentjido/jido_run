@@ -1,19 +1,14 @@
 defmodule Mix.Tasks.Site.LinkAuditTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   import ExUnit.CaptureIO
   alias Mix.Tasks.Site.LinkAudit
 
   setup do
-    Mix.Task.reenable("site.link_audit")
-
     report_path =
       Path.join(System.tmp_dir!(), "site_link_audit_test_#{System.unique_integer([:positive])}.md")
 
-    on_exit(fn ->
-      Mix.Task.reenable("site.link_audit")
-      File.rm(report_path)
-    end)
+    on_exit(fn -> File.rm(report_path) end)
 
     {:ok, report_path: report_path}
   end

@@ -1,5 +1,5 @@
 defmodule AgentJido.Demos.SkillsRuntimeFoundationsRuntimeDemoTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true, group: :skill_registry
 
   alias AgentJido.Demos.SkillsRuntimeFoundations.RuntimeDemo
   alias Jido.AI.Skill

@@ -82,7 +82,7 @@ defmodule AgentJido.Blog.Post do
                   },
                   description: "Source code validation metadata"
                 )
-                |> Zoi.default(%{}),
+                |> Zoi.optional(),
               freshness:
                 Zoi.map(
                   %{
@@ -119,7 +119,7 @@ defmodule AgentJido.Blog.Post do
                   },
                   description: "SEO metadata"
                 )
-                |> Zoi.default(%{}),
+                |> Zoi.optional(),
               quality:
                 Zoi.map(
                   %{
@@ -130,7 +130,7 @@ defmodule AgentJido.Blog.Post do
                   },
                   description: "Content quality tracking"
                 )
-                |> Zoi.default(%{}),
+                |> Zoi.optional(),
               livebook:
                 Zoi.map(
                   %{
@@ -151,7 +151,7 @@ defmodule AgentJido.Blog.Post do
                   },
                   description: "Livebook-specific metadata"
                 )
-                |> Zoi.default(%{})
+                |> Zoi.optional()
             },
             coerce: true
           )

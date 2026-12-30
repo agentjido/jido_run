@@ -1,5 +1,5 @@
 defmodule AgentJidoWeb.JidoExamplesLiveTest do
-  use AgentJidoWeb.ConnCase, async: false
+  use AgentJidoWeb.ConnCase, async: true, group: :skill_registry
 
   import AgentJido.AccountsFixtures
   import Phoenix.LiveViewTest

@@ -41,7 +41,7 @@ defmodule AgentJido.ContentGen.Actions.GenerateStructurePlan do
         )
 
       {:error, reason} ->
-        planner_model = backend_decision.planner_model || "unknown"
+        planner_model = backend_decision.planner_model
 
         failed =
           context
@@ -169,8 +169,6 @@ defmodule AgentJido.ContentGen.Actions.GenerateStructurePlan do
        }}
     end
   end
-
-  defp fallback_structure_plan(_raw_structure, _entry, _target), do: {:error, "planner response was not a map"}
 
   defp fallback_section_briefs(value, _section_order) when is_binary(value) and value != "", do: value
 

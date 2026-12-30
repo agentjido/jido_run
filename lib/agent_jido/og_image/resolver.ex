@@ -239,7 +239,7 @@ defmodule AgentJido.OGImage.Resolver do
       eyebrow: "ECOSYSTEM PACKAGE",
       badges: badges,
       footer_path: path,
-      content_hash: hash_from([path, title, subtitle, package.version || "", inspect(badges)])
+      content_hash: hash_from([path, title, subtitle, package.version, inspect(badges)])
     })
   end
 
@@ -317,7 +317,7 @@ defmodule AgentJido.OGImage.Resolver do
       subtitle: attrs.subtitle,
       eyebrow: attrs.eyebrow,
       badges: Enum.map(attrs.badges || [], &to_string/1),
-      footer_url: footer_url(attrs.footer_path || resolved_path),
+      footer_url: footer_url(attrs.footer_path),
       content_hash: content_hash,
       cache_key: "#{@og_render_version}:path=#{resolved_path}:hash=#{content_hash}",
       resolved_path: resolved_path
@@ -359,7 +359,7 @@ defmodule AgentJido.OGImage.Resolver do
   end
 
   defp post_summary(post) do
-    (post.description || "")
+    post.description
     |> to_string()
     |> String.trim()
     |> case do

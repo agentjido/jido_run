@@ -1,5 +1,5 @@
 defmodule AgentJidoWeb.AnalyticsEventControllerTest do
-  use AgentJidoWeb.ConnCase, async: false
+  use AgentJidoWeb.ConnCase, async: true
 
   import Ecto.Query
   import AgentJido.AccountsFixtures

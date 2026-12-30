@@ -1,5 +1,5 @@
 defmodule AgentJido.Demos.SignalRoutingAgentTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias AgentJido.Demos.SignalRouting.{
     IncrementAction,
@@ -65,10 +65,9 @@ defmodule AgentJido.Demos.SignalRoutingAgentTest do
         :ok = AgentServer.cast(pid, Signal.new!("increment", %{amount: 1}, source: "/test"))
       end
 
-      assert_eventually(fn ->
-        {:ok, server_state} = AgentServer.state(pid)
-        server_state.agent.state.counter == 5
-      end)
+      # The server handles casts in order, so this call returns after all five.
+      {:ok, server_state} = AgentServer.state(pid)
+      assert server_state.agent.state.counter == 5
     end
   end
 
@@ -86,17 +85,4 @@ defmodule AgentJido.Demos.SignalRoutingAgentTest do
 
     {:ok, pid}
   end
-
-  defp assert_eventually(fun, attempts \\ 40)
-
-  defp assert_eventually(fun, attempts) when attempts > 0 do
-    if fun.() do
-      :ok
-    else
-      Process.sleep(25)
-      assert_eventually(fun, attempts - 1)
-    end
-  end
-
-  defp assert_eventually(_fun, 0), do: flunk("expected condition to become true")
 end
