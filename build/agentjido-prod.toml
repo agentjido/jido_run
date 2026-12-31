@@ -3,7 +3,7 @@
 # See https://fly.io/docs/reference/configuration/ for information about how to use this file.
 #
 app = 'agentjido-prod'
-primary_region = 'ord'
+primary_region = 'iad'
 kill_signal = 'SIGTERM'
 kill_timeout = 300
 swap_size_mb = 512
@@ -26,7 +26,7 @@ PHX_HOST = 'jido.run'
 CANONICAL_HOST = 'jido.run'
 SITE_INDEXABLE = "true"
 PORT = '8080'
-PRIMARY_REGION = "ord"
+PRIMARY_REGION = "iad"
 ARCANA_EMBEDDER = "openai"
 ECTO_IPV6 = "true"
 ENABLE_ANALYTICS = "true"
