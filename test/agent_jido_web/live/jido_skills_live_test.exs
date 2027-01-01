@@ -13,8 +13,18 @@ defmodule AgentJidoWeb.JidoSkillsLiveTest do
     assert html =~ "jido-action"
     assert html =~ "req-llm"
     assert html =~ ~s(href="https://github.com/arrowcircle/jido-skills")
-    assert html =~ ~s(href="/examples/jido-ai-skills-runtime-foundations?tab=demo")
     assert html =~ ~s(href="/ecosystem/req_llm")
     assert html =~ ~s(href="/skills")
+  end
+
+  test "the builder card links to both the demo and its source files", %{conn: conn} do
+    {:ok, view, _html} = live(conn, "/skills")
+    example = "/examples/jido-ai-skills-runtime-foundations"
+
+    assert has_element?(view, "#basic-skills-card", "Basic Skillset")
+    assert has_element?(view, "#basic-skills-card h3", "Workbench builder skills")
+    assert has_element?(view, ~s(#basic-skills-card a[href="#{example}?tab=demo"]), "Open Builder Skills Demo")
+    assert has_element?(view, ~s(#basic-skills-card a[href="#{example}?tab=source"]), "View Source Files")
+    assert has_element?(view, ~s([id^="router-skill-card-"] a), "Open Upstream Skill")
   end
 end

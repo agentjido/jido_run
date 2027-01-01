@@ -1,6 +1,6 @@
 defmodule AgentJidoWeb.JidoSkillsLive do
   @moduledoc """
-  Standalone catalog page for the vendored upstream Jido package skills.
+  Catalog of upstream Jido package skills and Workbench builder skills.
   """
 
   use AgentJidoWeb, :live_view
@@ -15,7 +15,7 @@ defmodule AgentJidoWeb.JidoSkillsLive do
     {:ok,
      assign(socket,
        page_title: "Jido Skills",
-       meta_description: "Package-oriented Jido skills catalog with one card per external package and a router skill for package selection.",
+       meta_description: "Choose a Jido package with the router, browse package skills, or try the Workbench builder skills and view their source.",
        structured_data: [StructuredData.breadcrumb_list([{"Jido", "/"}, {"Skills", "/skills"}])],
        package_entries: UpstreamSkillCatalog.package_entries(),
        router_entries: UpstreamSkillCatalog.router_entries(),
@@ -43,67 +43,102 @@ defmodule AgentJidoWeb.JidoSkillsLive do
             Package skills for contributors and adopters
           </h1>
           <p class="copy-measure text-sm leading-relaxed text-secondary-foreground mb-4">
-            This page organizes the vendored upstream skills copied from <a
+            The router and package skills come from <a
               href={@repo_url}
               target="_blank"
               rel="noopener noreferrer"
               class="text-primary hover:opacity-80 transition-opacity"
             >arrowcircle/jido-skills</a>.
-            Each card maps to one external package so contributors can pick the right skill set for the package they are working in, instead of scanning one long mixed catalog.
+            Use the router to choose a package. If you already know the package, go directly to its card.
           </p>
           <p class="copy-measure text-sm leading-relaxed text-secondary-foreground">
-            The router skill stays up front as the starting point when package boundaries are unclear. The builder-skills demo still lives in the runtime foundations example; this page is intentionally package-first.
+            For work that applies to several packages, try the Workbench builder skills below.
           </p>
         </section>
 
-        <section :if={@router_entries != []} class="mb-12">
-          <div class="flex items-center justify-between mb-6">
-            <span class="text-sm font-bold tracking-wider uppercase">Start Here</span>
-            <span class="text-[11px] text-muted-foreground">use the router when a task crosses package boundaries</span>
-          </div>
+        <section class="mb-12">
+          <h2 class="text-sm font-bold tracking-wider uppercase mb-6">Start Here</h2>
 
-          <%= for entry <- @router_entries do %>
-            <article id={"router-skill-card-#{entry.id}"} class="feature-card border-primary/30 bg-primary/5">
+          <div class="grid md:grid-cols-2 gap-4">
+            <%= for entry <- @router_entries do %>
+              <article id={"router-skill-card-#{entry.id}"} class="feature-card border-primary/30 bg-primary/5 flex h-full flex-col">
+                <div class="flex flex-wrap items-center gap-3 mb-3">
+                  <span class="text-[10px] px-2 py-1 rounded bg-primary/10 border border-primary/30 text-primary font-semibold uppercase tracking-wider">
+                    Router Skill
+                  </span>
+                  <span class="text-[11px] font-mono text-muted-foreground">{entry.name}</span>
+                </div>
+                <h3 class="text-xl font-bold text-foreground mb-2">{entry.title}</h3>
+                <p class="text-sm text-secondary-foreground leading-relaxed mb-5">{entry.description}</p>
+                <div class="grid gap-3 sm:grid-cols-2 mb-5">
+                  <div class="sm:col-span-2 rounded-md border border-border bg-card/70 p-3">
+                    <div class="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Source</div>
+                    <div class="text-[11px] text-foreground break-all">{entry.skill_source_path}</div>
+                  </div>
+                  <div class="rounded-md border border-border bg-card/70 p-3">
+                    <div class="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Agent Files</div>
+                    <div class="text-sm font-semibold text-foreground">{length(entry.agent_files)}</div>
+                  </div>
+                  <div class="rounded-md border border-border bg-card/70 p-3">
+                    <div class="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Reference Files</div>
+                    <div class="text-sm font-semibold text-foreground">{length(entry.reference_files)}</div>
+                  </div>
+                </div>
+                <div class="mt-auto flex flex-wrap gap-3">
+                  <a
+                    href={entry.upstream_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-xs font-semibold px-3 py-2 rounded border border-primary/30 bg-primary/10 text-primary hover:bg-primary/15 transition-colors"
+                  >
+                    Open Upstream Skill
+                  </a>
+                </div>
+              </article>
+            <% end %>
+
+            <article id="basic-skills-card" class="feature-card flex h-full flex-col">
               <div class="flex flex-wrap items-center gap-3 mb-3">
-                <span class="text-[10px] px-2 py-1 rounded bg-primary/10 border border-primary/30 text-primary font-semibold uppercase tracking-wider">
-                  Router Skill
+                <span class="text-[10px] px-2 py-1 rounded bg-accent-cyan/10 border border-accent-cyan/30 text-accent-cyan font-semibold uppercase tracking-wider">
+                  Basic Skillset
                 </span>
-                <span class="text-[11px] font-mono text-muted-foreground">{entry.name}</span>
+                <span class="text-[11px] font-mono text-muted-foreground">builder skills</span>
               </div>
-              <h2 class="text-xl font-bold text-foreground mb-2">{entry.title}</h2>
-              <p class="text-sm text-secondary-foreground leading-relaxed mb-5">{entry.description}</p>
-              <div class="grid gap-3 md:grid-cols-3 mb-5">
-                <div class="rounded-md border border-border bg-card/70 p-4">
-                  <div class="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Source</div>
-                  <div class="text-[11px] text-foreground break-all">{entry.skill_source_path}</div>
+              <h3 class="text-xl font-bold text-foreground mb-2">Workbench builder skills</h3>
+              <p class="text-sm text-secondary-foreground leading-relaxed mb-5">
+                Use these skills to create an agent, write a package page, or build a tutorial.
+                Open the demo to see how the skills work together.
+              </p>
+              <div class="grid gap-3 sm:grid-cols-2 mb-5">
+                <div class="sm:col-span-2 rounded-md border border-border bg-card/70 p-3">
+                  <div class="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Demo</div>
+                  <div class="text-sm font-semibold text-foreground">Skills Runtime Foundations</div>
                 </div>
-                <div class="rounded-md border border-border bg-card/70 p-4">
-                  <div class="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Agent Files</div>
-                  <div class="text-sm font-semibold text-foreground">{length(entry.agent_files)}</div>
+                <div class="rounded-md border border-border bg-card/70 p-3">
+                  <div class="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Focus</div>
+                  <div class="text-sm font-semibold text-foreground">Shared workflows</div>
                 </div>
-                <div class="rounded-md border border-border bg-card/70 p-4">
-                  <div class="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Reference Files</div>
-                  <div class="text-sm font-semibold text-foreground">{length(entry.reference_files)}</div>
+                <div class="rounded-md border border-border bg-card/70 p-3">
+                  <div class="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">When to use</div>
+                  <div class="text-sm font-semibold text-foreground">Before you choose a package</div>
                 </div>
               </div>
-              <div class="flex flex-wrap gap-3">
-                <a
-                  href={entry.upstream_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="text-xs font-semibold px-3 py-2 rounded border border-primary/30 bg-primary/10 text-primary hover:bg-primary/15 transition-colors"
-                >
-                  Open Upstream Skill
-                </a>
+              <div class="mt-auto flex flex-wrap gap-3">
                 <.link
                   navigate="/examples/jido-ai-skills-runtime-foundations?tab=demo"
-                  class="text-xs font-semibold px-3 py-2 rounded border border-border text-muted-foreground hover:text-foreground hover:border-foreground/40 transition-colors"
+                  class="text-xs font-semibold px-3 py-2 rounded border border-accent-cyan/30 bg-accent-cyan/10 text-accent-cyan hover:bg-accent-cyan/15 transition-colors"
                 >
                   Open Builder Skills Demo
                 </.link>
+                <.link
+                  navigate="/examples/jido-ai-skills-runtime-foundations?tab=source"
+                  class="text-xs font-semibold px-3 py-2 rounded border border-border text-secondary-foreground hover:text-foreground hover:border-foreground/40 transition-colors"
+                >
+                  View Source Files
+                </.link>
               </div>
             </article>
-          <% end %>
+          </div>
         </section>
 
         <section>
